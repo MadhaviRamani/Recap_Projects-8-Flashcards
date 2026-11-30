@@ -1,14 +1,11 @@
+import "./env.js";
+import { connectDB } from "./db.js";
 import { createApp } from "./app.js";
 
-// Load backend/.env if it exists (Node's built-in loader, no dotenv needed).
-try {
-  process.loadEnvFile();
-} catch {
-  // No .env file – rely on the real environment.
-}
 
-const port = Number(process.env.PORT) || 3001;
+const PORT = Number(process.env.PORT ) ||3001;
+await connectDB(process.env.MONGODB_URI!); 
 
-createApp().listen(port, () => {
-  console.log(`Backend running on http://localhost:${port}`);
+createApp().listen(PORT, () => {
+  console.log(`Backend running on http://localhost:${PORT}`);
 });
