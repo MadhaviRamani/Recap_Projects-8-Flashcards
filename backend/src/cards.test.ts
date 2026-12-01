@@ -183,11 +183,52 @@ describe("PUT /api/cards/:id", () => {
       known: true,
     });
   });
+
   it("answers 400 when known is missing in the body", async () => {
     const res = await request(createApp())
       .put(`/api/cards/${ID}`)
       .send({ question: "New Q", answer: "New A", topic: "Web" });
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: "Known must be a boolean" });
+  });
+});
+
+describe("DELETE /api/cards/:id", () => {
+  beforeEach(() => logInAs(USER_ID));
+  afterEach(() => vi.restoreAllMocks());
+
+  it("deletes my card and answers 204 without a body", async () => {
+    const ID = new mongoose.Types.ObjectId().toString();
+    const deleteSpy = vi
+      .spyOn(Card, "findOneAndDelete")
+      .mockResolvedValue(
+        new Card({ question: "Q", answer: "A", owner: USER_ID }),
+      );
+
+    const res = await request(createApp()).delete(`/api/cards/${ID}`);
+
+    expect(deleteSpy).toHaveBeenCalledWith({ _id: ID, owner: USER_ID });
+    expect(res.status).toBe(204);
+    expect(res.body).toEqual({});
+  });
+
+  it("answers 404 for an unknown id or another user's card", async () => {
+    const ID = new mongoose.Types.ObjectId().toString();
+    vi.spyOn(Card, "findOneAndDelete").mockResolvedValue(null);
+
+    const res = await request(createApp()).delete(`/api/cards/${ID}`);
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Card not found" });
+  });
+
+  it("answers 404 for a malformed id without touching the database", async () => {
+    const deleteSpy = vi.spyOn(Card, "findOneAndDelete");
+
+    const res = await request(createApp()).delete("/api/cards/invalid-id");
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Card not found" });
+    expect(deleteSpy).not.toHaveBeenCalled();
   });
 });

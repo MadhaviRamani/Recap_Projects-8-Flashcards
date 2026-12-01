@@ -28,6 +28,7 @@ cardsRouter.post("/", async (req, res) => {
   const card = await Card.create({ ...result.data, owner: res.locals.user.id });
   res.status(201).json(toCardResponse(card));
 });
+
 // PUT /api/cards/:id – replace all fields of one of my cards.
 cardsRouter.put("/:id", async (req, res) => {
   const result = validateUpdateCard(req.body);
@@ -53,4 +54,21 @@ cardsRouter.put("/:id", async (req, res) => {
     return;
   }
   res.json(toCardResponse(card));
+});
+
+// DELETE /api/cards/:id – delete one of my cards.
+cardsRouter.delete("/:id", async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+  const card = await Card.findOneAndDelete({
+    _id: req.params.id,
+    owner: res.locals.user.id,
+  });
+  if (card === null) {
+    res.status(404).json({ error: "Card not found" });
+    return;
+  }
+  res.status(204).end();
 });
