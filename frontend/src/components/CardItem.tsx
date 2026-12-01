@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { mutate } from "swr";
-import { CARDS_URL, deleteCard, updateCard, type Card } from "../api/cards";
+import { deleteCard, refreshCards, updateCard, type Card } from "../api/cards";
 
 // One card in the list: shows it, toggles "known", edits it in place and deletes it.
 export function CardItem({ card }: { card: Card }) {
@@ -15,7 +14,7 @@ export function CardItem({ card }: { card: Card }) {
     try {
       // PUT replaces all fields: send the whole card with `known` flipped.
       await updateCard(card.id, { ...card, known: !card.known });
-      await mutate(CARDS_URL);
+      await refreshCards();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Could not update the card");
     }
@@ -25,7 +24,7 @@ export function CardItem({ card }: { card: Card }) {
     if (!window.confirm("Delete this card?")) return;
     try {
       await deleteCard(card.id);
-      await mutate(CARDS_URL);
+      await refreshCards();
     } catch (err) {
       alert(err instanceof Error ? err.message : "Could not delete the card");
     }
@@ -46,7 +45,7 @@ export function CardItem({ card }: { card: Card }) {
     setSaving(true);
     try {
       await updateCard(card.id, { question, answer, topic, known: card.known });
-      await mutate(CARDS_URL);
+      await refreshCards();
       setIsEditing(false);
     } catch (err) {
       // Shows the server's message, e.g. "Question is required". Stays in edit mode.

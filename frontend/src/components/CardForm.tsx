@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { mutate } from "swr";
-import { CARDS_URL, createCard } from "../api/cards";
+import { createCard, refreshCards } from "../api/cards";
 
 export function CardForm() {
   const [question, setQuestion] = useState("");
@@ -18,7 +17,7 @@ export function CardForm() {
       setQuestion("");
       setAnswer("");
       setTopic("");
-      await mutate(CARDS_URL); // reload the list so the new card appears
+      await refreshCards(); // reload the list so the new card appears
     } catch (err) {
       // Shows the server's message, e.g. "Question is required".
       setError(err instanceof Error ? err.message : "Could not save the card");

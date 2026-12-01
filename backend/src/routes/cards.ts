@@ -10,10 +10,34 @@ export const cardsRouter = Router();
 cardsRouter.use(requireAuth);
 
 // GET /api/cards – only the logged-in user's cards, newest first.
-cardsRouter.get("/", async (_req, res) => {
-  const cards = await Card.find({ owner: res.locals.user.id }).sort({
-    createdAt: -1,
-  });
+// Optional filters: ?known=true|false and ?topic=web
+cardsRouter.get("/", async (req, res) => {
+  // 1. Always only my cards.
+  const filter: { owner: string; known?: boolean; topic?: string } = {
+    owner: res.locals.user.id,
+  };
+
+  // 2. Read the filters from the URL.
+  const { known, topic } = req.query;
+
+  // 3. known: only "true" or "false" are allowed.
+  if (known !== undefined) {
+    if (known !== "true" && known !== "false") {
+      res.status(400).json({ error: "Known must be true or false" });
+      return;
+    }
+    filter.known = known === "true";
+  }
+
+  // 4. topic: only if it is not empty.
+  if (typeof topic === "string" && topic.trim() !== "") {
+    filter.topic = topic.trim();
+  }
+
+  // 5. Search, ignoring upper/lower case (strength 2), newest first.
+  const cards = await Card.find(filter)
+    .collation({ locale: "en", strength: 2 })
+    .sort({ createdAt: -1 });
   res.json(cards.map(toCardResponse));
 });
 
