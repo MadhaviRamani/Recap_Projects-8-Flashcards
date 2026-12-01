@@ -15,6 +15,13 @@ function logInAs(userId: string) {
   } as unknown as Awaited<ReturnType<typeof auth.api.getSession>>);
 }
 
+// Stub Card.find(...).collation(...).sort(...) and return the find spy.
+function stubFind(cards: unknown[] = []) {
+  const sort = vi.fn().mockResolvedValue(cards);
+  const collation = vi.fn().mockReturnValue({ sort });
+  return vi.spyOn(Card, "find").mockReturnValue({ collation } as never);
+}
+
 describe("GET /api/cards", () => {
   beforeEach(() => logInAs(USER_ID));
   afterEach(() => vi.restoreAllMocks());
@@ -29,8 +36,7 @@ describe("GET /api/cards", () => {
 
   it("returns only the logged-in user's cards, without _id or owner", async () => {
     const card = new Card({ question: "Q", answer: "A", owner: USER_ID });
-    const sort = vi.fn().mockResolvedValue([card]);
-    const find = vi.spyOn(Card, "find").mockReturnValue({ sort } as never);
+    const find = stubFind([card]);
 
     const res = await request(createApp()).get("/api/cards");
 
@@ -39,6 +45,38 @@ describe("GET /api/cards", () => {
     expect(res.body).toEqual([
       { id: card.id, question: "Q", answer: "A", topic: "", known: false },
     ]);
+  });
+
+  it("filters by known status with ?known=false", async () => {
+    const find = stubFind();
+    const res = await request(createApp()).get("/api/cards?known=false");
+
+    expect(res.status).toBe(200);
+    expect(find).toHaveBeenCalledWith({ owner: USER_ID, known: false });
+  });
+
+  it("filters by topic with ?topic=web", async () => {
+    const find = stubFind();
+    const res = await request(createApp()).get("/api/cards?topic=web");
+
+    expect(res.status).toBe(200);
+    expect(find).toHaveBeenCalledWith({ owner: USER_ID, topic: "web" });
+  });
+
+  it("combines both filters and still only searches my cards", async () => {
+    const find = stubFind();
+    await request(createApp()).get("/api/cards?known=true&topic=web");
+
+    expect(find).toHaveBeenCalledWith({ owner: USER_ID, known: true, topic: "web" });
+  });
+
+  it("answers 400 when known is not true or false", async () => {
+    const find = stubFind();
+    const res = await request(createApp()).get("/api/cards?known=yes");
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Known must be true or false" });
+    expect(find).not.toHaveBeenCalled();
   });
 });
 

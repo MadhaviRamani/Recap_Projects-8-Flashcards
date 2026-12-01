@@ -1,6 +1,6 @@
 import { useState } from "react";
-import useSWR, { mutate } from "swr";
-import { CARDS_URL, fetcher, updateCard, type Card } from "../api/cards";
+import useSWR from "swr";
+import { CARDS_URL, fetcher, refreshCards, updateCard, type Card } from "../api/cards";
 
 // Practice one card at a time: show the question, reveal the answer,
 // then mark the card as known or not known and move on to the next one.
@@ -17,7 +17,7 @@ export function PracticeMode() {
     try {
       // PUT replaces all fields: send the whole card with the new `known` value.
       await updateCard(card.id, { ...card, known });
-      await mutate(CARDS_URL);
+      await refreshCards();
       setIndex((i) => i + 1);
       setShowAnswer(false);
     } catch (err) {

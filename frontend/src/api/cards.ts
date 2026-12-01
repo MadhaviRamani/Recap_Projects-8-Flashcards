@@ -1,3 +1,5 @@
+import { mutate } from "swr";
+
 export type Card = {
   id: string;
   question: string;
@@ -46,4 +48,21 @@ export async function updateCard(id: string, input: CardUpdate): Promise<Card> {
 export async function deleteCard(id: string): Promise<void> {
   const res = await fetch(`${CARDS_URL}/${id}`, { method: "DELETE" });
   if (!res.ok) throw await errorFrom(res);
+}
+
+export type CardFilter = { known: "" | "true" | "false"; topic: string };
+
+// Build the URL for the card list, e.g. "/api/cards?known=false&topic=web".
+// Empty filters are left out, so no filter gives just "/api/cards".
+export function cardsUrl(filter: CardFilter): string {
+  const params = new URLSearchParams();
+  if (filter.known) params.set("known", filter.known);
+  if (filter.topic.trim()) params.set("topic", filter.topic.trim());
+  const query = params.toString();
+  return query ? `${CARDS_URL}?${query}` : CARDS_URL;
+}
+
+// Reload every card list, filtered or not.
+export function refreshCards() {
+  return mutate((key) => typeof key === "string" && key.startsWith(CARDS_URL));
 }
