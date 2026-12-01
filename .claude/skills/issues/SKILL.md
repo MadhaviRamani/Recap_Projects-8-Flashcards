@@ -1,6 +1,6 @@
 ---
 name: issues
-description: Create, start and finish ticket issues for this repo. Use when the user pastes a ticket ("Ticket N: ... Done when ...") and wants it as a GitHub issue and/or a local file in issues/, when they want to start working on a ticket (branch from main), or when they want to open a PR that closes a ticket's issue.
+description: Create, start and finish ticket issues for this repo. Use when the user pastes a ticket ("Ticket N: ... Done when ...") and wants it as a GitHub issue and/or a local file in issues/, when they want to start working on a ticket (branch from main), when they want to open a PR that closes a ticket's issue, or when a PR was merged and they want to switch to main and start the next ticket.
 ---
 
 # Ticket issues
@@ -47,4 +47,28 @@ If the user asks for only one location (only GitHub, or only local), do only tha
    gh pr create --base main --title "Ticket <N>: <Title>" --body "Closes #<num>
    ..."
    ```
+   In the PR's checklist, tick only what was actually verified (tests you ran, checks the user confirmed). Leave the rest unticked, e.g. browser checks the user has not confirmed yet.
 4. If an older PR was merged without `Closes #...`, close the issue by hand: `gh issue close <num> --comment "Done in #<pr> (merged)."`
+
+## 4. After merging: move on to the next ticket
+
+The user merges PRs themselves. Never merge a PR yourself. When the user says the PR is merged (or asks to go to the next ticket):
+
+1. Confirm the merge: `gh pr view <pr> --json state,mergedAt`. If the state is not `MERGED`, stop and tell the user.
+2. Confirm the ticket's issue is closed: `gh issue view <num> --json state`. If it is still open, close it by hand (see section 3, step 4).
+3. `git status --short`. If there are uncommitted changes, show them and ask what to do (bring along, stash, or discard) before switching. Never discard without asking.
+4. Update main:
+   ```bash
+   git switch main && git pull --ff-only
+   ```
+5. Find the next ticket: the open issue with the lowest ticket number:
+   ```bash
+   gh issue list --state open --search "Ticket in:title" --json number,title
+   ```
+   Sort by the number in `Ticket <N>:` (not by the issue number). If none are open, say all tickets are done and mention the Bonus list in README.md.
+6. Create its branch and show the plan, as in section 2:
+   ```bash
+   git switch -c ticket-<N>-<slug>
+   ```
+   e.g. `ticket-3-add-card`. Then show that ticket's checklist from `issues/ticket-<N>-*.md` or `gh issue view <num>`.
+7. Optionally offer to delete the merged branch locally: `git branch -d ticket-<old>-<slug>`. `-d` refuses unmerged branches, so it is safe. Delete it only if the user says yes.
