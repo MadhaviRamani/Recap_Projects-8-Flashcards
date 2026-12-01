@@ -14,6 +14,33 @@ function logInAs(userId: string) {
   } as unknown as Awaited<ReturnType<typeof auth.api.getSession>>);
 }
 
+describe("GET /api/cards", () => {
+  beforeEach(() => logInAs(USER_ID));
+  afterEach(() => vi.restoreAllMocks());
+
+  it("answers 401 when nobody is logged in", async () => {
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(null);
+
+    const res = await request(createApp()).get("/api/cards");
+
+    expect(res.status).toBe(401);
+  });
+
+  it("returns only the logged-in user's cards, without _id or owner", async () => {
+    const card = new Card({ question: "Q", answer: "A", owner: USER_ID });
+    const sort = vi.fn().mockResolvedValue([card]);
+    const find = vi.spyOn(Card, "find").mockReturnValue({ sort } as never);
+
+    const res = await request(createApp()).get("/api/cards");
+
+    expect(res.status).toBe(200);
+    expect(find).toHaveBeenCalledWith({ owner: USER_ID });
+    expect(res.body).toEqual([
+      { id: card.id, question: "Q", answer: "A", topic: "", known: false },
+    ]);
+  });
+});
+
 describe("POST /api/cards", () => {
   beforeEach(() => logInAs(USER_ID));
   afterEach(() => vi.restoreAllMocks());
