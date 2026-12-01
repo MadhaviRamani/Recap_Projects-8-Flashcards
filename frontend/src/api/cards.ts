@@ -41,3 +41,9 @@ export async function updateCard(id: string, input: CardUpdate): Promise<Card> {
   if (!res.ok) throw await errorFrom(res);
   return res.json();
 }
+
+// DELETE answers 204 with no body, so there is nothing to parse on success.
+export async function deleteCard(id: string): Promise<void> {
+  const res = await fetch(`${CARDS_URL}/${id}`, { method: "DELETE" });
+  if (!res.ok) throw await errorFrom(res);
+}

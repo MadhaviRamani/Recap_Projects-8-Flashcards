@@ -74,6 +74,40 @@ describe("CardItem", () => {
     );
   });
 
+  it("sends DELETE after the user confirms", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    // 204 must not have a body, so build the Response by hand.
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
+
+    renderItem();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    await vi.waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith("/api/cards/abc123", expect.objectContaining({ method: "DELETE" })),
+    );
+  });
+
+  it("does not delete when the user cancels the confirm", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    const fetchMock = vi.spyOn(globalThis, "fetch");
+
+    renderItem();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("shows the server's message when the delete fails", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const alertMock = vi.spyOn(window, "alert").mockImplementation(() => {});
+    mockFetch(404, { error: "Card not found" });
+
+    renderItem();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    await vi.waitFor(() => expect(alertMock).toHaveBeenCalledWith("Card not found"));
+  });
+
   it("restores the old values on cancel", () => {
     renderItem();
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));

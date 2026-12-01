@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { mutate } from "swr";
-import { CARDS_URL, updateCard, type Card } from "../api/cards";
+import { CARDS_URL, deleteCard, updateCard, type Card } from "../api/cards";
 
-// One card in the list: shows it, toggles "known", and edits it in place.
+// One card in the list: shows it, toggles "known", edits it in place and deletes it.
 export function CardItem({ card }: { card: Card }) {
   const [isEditing, setIsEditing] = useState(false);
   const [question, setQuestion] = useState(card.question);
@@ -18,6 +18,16 @@ export function CardItem({ card }: { card: Card }) {
       await mutate(CARDS_URL);
     } catch (err) {
       alert(err instanceof Error ? err.message : "Could not update the card");
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm("Delete this card?")) return;
+    try {
+      await deleteCard(card.id);
+      await mutate(CARDS_URL);
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Could not delete the card");
     }
   }
 
@@ -89,6 +99,9 @@ export function CardItem({ card }: { card: Card }) {
       </label>
       <button type="button" onClick={startEditing}>
         Edit
+      </button>
+      <button type="button" onClick={handleDelete}>
+        Delete
       </button>
     </li>
   );
