@@ -13,13 +13,19 @@ export default function LoginBar() {
   }
 
   if (!session) {
+    // We land here with "?expired=1" after a 401 (see errorFrom in api/cards.ts).
+    const expired = new URLSearchParams(window.location.search).get("expired") === "1";
+
     return (
-      <button
-        type="button"
-        onClick={() => authClient.signIn.social({ provider: "github", callbackURL: "/" })}
-      >
-        Log in with GitHub
-      </button>
+      <div>
+        {expired && <p role="status">Your session has expired. Please log in again.</p>}
+        <button
+          type="button"
+          onClick={() => authClient.signIn.social({ provider: "github", callbackURL: "/" })}
+        >
+          Log in with GitHub
+        </button>
+      </div>
     );
   }
 
