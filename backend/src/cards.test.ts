@@ -212,12 +212,26 @@ describe("DELETE /api/cards/:id", () => {
     expect(res.body).toEqual({});
   });
 
-  it("answers 404 for an unknown id or another user's card", async () => {
+  it("answers 404 for an unknown id", async () => {
     const ID = new mongoose.Types.ObjectId().toString();
     vi.spyOn(Card, "findOneAndDelete").mockResolvedValue(null);
 
     const res = await request(createApp()).delete(`/api/cards/${ID}`);
 
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Card not found" });
+  });
+
+  it("answers 404 when another user tries to delete my card", async () => {
+    // Someone else is logged in. The DB finds nothing for them, because the
+    // filter includes their id as owner, not mine.
+    logInAs("user-2");
+    const ID = new mongoose.Types.ObjectId().toString();
+    const deleteSpy = vi.spyOn(Card, "findOneAndDelete").mockResolvedValue(null);
+
+    const res = await request(createApp()).delete(`/api/cards/${ID}`);
+
+    expect(deleteSpy).toHaveBeenCalledWith({ _id: ID, owner: "user-2" });
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: "Card not found" });
   });
