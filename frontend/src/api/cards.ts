@@ -7,7 +7,7 @@ export type Card = {
 };
 
 export type NewCard = { question: string; answer: string; topic: string };
-
+export type CardUpdate = NewCard & { known: boolean };
 export const CARDS_URL = "/api/cards";
 
 // Turn a non-2xx response into an Error carrying the server's { error } message.
@@ -26,6 +26,15 @@ export async function fetcher<T>(url: string): Promise<T> {
 export async function createCard(input: NewCard): Promise<Card> {
   const res = await fetch(CARDS_URL, {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw await errorFrom(res);
+  return res.json();
+}
+export async function updateCard(id: string, input: CardUpdate): Promise<Card> {
+  const res = await fetch(`${CARDS_URL}/${id}`, {
+    method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });

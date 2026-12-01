@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "./app.js";
 import { auth } from "./auth.js";
 import { Card } from "./models/Card.js";
+import mongoose from "mongoose";
 
 const USER_ID = "user-1";
 
@@ -69,13 +70,19 @@ describe("POST /api/cards", () => {
       .send({ question: "x".repeat(201), answer: "An answer" });
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "Question must be at most 200 characters" });
+    expect(res.body).toEqual({
+      error: "Question must be at most 200 characters",
+    });
   });
 
   it("answers 400 when the topic is longer than 40 characters", async () => {
     const res = await request(createApp())
       .post("/api/cards")
-      .send({ question: "A question", answer: "An answer", topic: "t".repeat(41) });
+      .send({
+        question: "A question",
+        answer: "An answer",
+        topic: "t".repeat(41),
+      });
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: "Topic must be at most 40 characters" });
@@ -87,9 +94,12 @@ describe("POST /api/cards", () => {
       async (doc: unknown) => new Card(doc) as never,
     );
 
-    const res = await request(createApp())
-      .post("/api/cards")
-      .send({ question: "  What is CORS?  ", answer: "Cross-Origin Resource Sharing", owner: "someone-else", known: true });
+    const res = await request(createApp()).post("/api/cards").send({
+      question: "  What is CORS?  ",
+      answer: "Cross-Origin Resource Sharing",
+      owner: "someone-else",
+      known: true,
+    });
 
     expect(res.status).toBe(201);
     expect(create).toHaveBeenCalledWith({
@@ -105,5 +115,79 @@ describe("POST /api/cards", () => {
       topic: "",
       known: false,
     });
+  });
+});
+
+describe("PUT /api/cards/:id", () => {
+  beforeEach(() => logInAs(USER_ID));
+  afterEach(() => vi.restoreAllMocks());
+
+  const ID = new mongoose.Types.ObjectId().toString(); // a valid id
+  const BODY = {
+    question: "New Q",
+    answer: "New A",
+    topic: "Web",
+    known: true,
+  };
+
+  it("answers 404 when the card ID is invalid", async () => {
+    const res = await request(createApp())
+      .put("/api/cards/invalid-id")
+      .send(BODY);
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Card not found" });
+  });
+
+  it("answers 400 when the body is invalid and changes nothing", async () => {
+    const update = vi.spyOn(Card, "findOneAndUpdate");
+
+    const res = await request(createApp())
+      .put(`/api/cards/${ID}`)
+      .send({ question: "", answer: "New A", known: true });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Question is required" });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 when the card does not exist", async () => {
+    vi.spyOn(Card, "findOneAndUpdate").mockResolvedValue(null);
+
+    const res = await request(createApp()).put(`/api/cards/${ID}`).send(BODY);
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Card not found" });
+  });
+
+  it("updates the card and returns the updated card", async () => {
+    const updatedCard = new Card({ ...BODY, owner: USER_ID });
+    const update = vi
+      .spyOn(Card, "findOneAndUpdate")
+      .mockResolvedValue(updatedCard);
+
+    const res = await request(createApp()).put(`/api/cards/${ID}`).send(BODY);
+
+    expect(update).toHaveBeenCalledWith(
+      { _id: ID, owner: USER_ID },
+      expect.anything(),
+      expect.anything(),
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({
+      id: updatedCard.id,
+      question: "New Q",
+      answer: "New A",
+      topic: "Web",
+      known: true,
+    });
+  });
+  it("answers 400 when known is missing in the body", async () => {
+    const res = await request(createApp())
+      .put(`/api/cards/${ID}`)
+      .send({ question: "New Q", answer: "New A", topic: "Web" });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Known must be a boolean" });
   });
 });

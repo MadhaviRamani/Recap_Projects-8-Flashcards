@@ -1,5 +1,6 @@
 import useSWR from "swr";
 import { CARDS_URL, fetcher, type Card } from "../api/cards";
+import { CardItem } from "./CardItem";
 
 export function CardList() {
   const { data: cards, error, isLoading } = useSWR<Card[]>(CARDS_URL, fetcher);
@@ -16,11 +17,7 @@ export function CardList() {
       ) : (
         <ul>
           {cards.map((card) => (
-            <li key={card.id}>
-              <strong>{card.question}</strong>
-              <p>{card.answer}</p>
-              {card.topic && <small>{card.topic}</small>}
-            </li>
+            <CardItem key={card.id} card={card} />
           ))}
         </ul>
       )}
