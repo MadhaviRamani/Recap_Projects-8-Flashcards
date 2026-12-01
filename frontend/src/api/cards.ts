@@ -12,8 +12,15 @@ export type NewCard = { question: string; answer: string; topic: string };
 export type CardUpdate = NewCard & { known: boolean };
 export const CARDS_URL = "/api/cards";
 
+// Where to send the user when the session has expired.
+export const EXPIRED_URL = "/?expired=1";
+
 // Turn a non-2xx response into an Error carrying the server's { error } message.
+// 401 means the session has expired: go to the login page with a message.
 async function errorFrom(res: Response): Promise<Error> {
+  if (res.status === 401) {
+    window.location.assign(EXPIRED_URL);
+  }
   const body = await res.json().catch(() => null);
   return new Error(body?.error ?? `Request failed (${res.status})`);
 }
