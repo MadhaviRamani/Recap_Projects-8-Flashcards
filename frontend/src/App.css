@@ -230,6 +230,68 @@ button.primary {
   text-align: center;
   animation: card-flip 0.4s ease-out;
 }
+/* Practice deck: the top card with face-down cards fanned out behind it.
+   isolation: the deck's z-index values stay inside the deck (never above the tab bar). */
+.deck {
+  position: relative;
+  isolation: isolate;
+  max-width: 300px;
+  margin: 40px auto 0; /* room above for the tilted corners */
+}
+.deck .practice-card {
+  z-index: 10; /* above the face-down cards */
+}
+/* A face-down card: same size and place as the top card, with a back pattern.
+   Tilted clockwise around its bottom-right corner, 2° more for each position,
+   so only the upper-right corners peek out to the right. */
+.card-back {
+  position: absolute;
+  inset: 0;
+  z-index: calc(10 - var(--position));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(45deg, var(--accent-bg) 0 6px, transparent 6px 12px),
+    var(--card-face);
+  box-shadow: var(--shadow);
+  transform-origin: bottom right;
+  transform: rotate(calc(var(--position) * 2deg));
+}
+.card-back::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+}
+/* The marked card: starts on top, slides out to the left, then tucks under the
+   deck and fades. It ends invisible, so it can stay in the page afterwards. */
+.card-back.leaving {
+  opacity: 0;
+  animation: to-bottom 0.6s ease-in-out;
+}
+@keyframes to-bottom {
+  0% {
+    z-index: 20;
+    opacity: 1;
+    transform: none;
+  }
+  45% {
+    z-index: 20;
+    opacity: 1;
+    transform: translateX(-60%) rotate(-8deg);
+  }
+  55% {
+    z-index: 0; /* from here on it is behind every other card */
+    opacity: 1;
+  }
+  100% {
+    z-index: 0;
+    opacity: 0;
+    transform: rotate(calc(var(--position) * 2deg));
+  }
+}
+
 @keyframes card-flip {
   from {
     transform: perspective(800px) rotateY(90deg); /* edge-on: invisible */
@@ -358,7 +420,8 @@ nav[aria-label="Pages"] button[aria-pressed="true"] {
   .card {
     transition: none;
   }
-  .practice-card {
+  .practice-card,
+  .card-back.leaving {
     animation: none;
   }
 }
