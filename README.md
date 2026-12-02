@@ -10,6 +10,13 @@ that the user can toggle while practicing.
 
 Recap Project 8 – neue fische, Backend Development.
 
+### Features
+
+- **Cards:** add cards, and see, filter, edit, delete and mark them as known. Cards look like playing cards.
+- **Practice:** one card at a time. The card flips over to show the answer; mark it known or not known.
+- **Settings:** your GitHub account with Log out, and a dark mode toggle (saved in the browser).
+- Works on a phone: the three pages are tabs in a bar at the bottom of the screen.
+
 ---
 
 ## Tech Stack
@@ -18,7 +25,7 @@ Recap Project 8 – neue fische, Backend Development.
 | -------- | --------------------------------------------------------------------------------- |
 | Backend  | Node.js, Express 5, TypeScript, MongoDB with mongoose, Better Auth (GitHub login) |
 | Frontend | React, Vite, TypeScript, SWR                                                      |
-| Testing  | Vitest, Supertest (backend), Testing Library (frontend)                           |
+| Testing  | Vitest, Supertest (backend), Testing Library (frontend), Playwright (end-to-end)  |
 
 ---
 
@@ -104,8 +111,20 @@ Then open <http://localhost:5173> in the browser.
 ## Run the Tests
 
 ```bash
-cd backend && npm test
-cd frontend && npm test
+# Backend (Vitest + Supertest)
+cd backend
+npm test
+```
+
+```bash
+# Frontend (Vitest + Testing Library)
+cd frontend
+npm test
+
+# End-to-end (Playwright). It starts the Vite dev server itself and fakes the API,
+# so no backend, database or GitHub login is needed.
+npx playwright install chromium   # only once
+npm run test:e2e
 ```
 
 ---
@@ -157,17 +176,20 @@ as a header: `Cookie: better-auth.session_token=<value>`.
 
 Workflow: one branch and one pull request per ticket.
 
-- [ ] **Ticket 1 – Setup:** repo, both projects, health route, 404 + central error handler, smoke tests, Vite proxy, README
-- [ ] **Ticket 2 – Login and Logout:** GitHub login with Better Auth, `GET /api/me`, `requireAuth` middleware
-- [ ] **Ticket 3 – Add a Card:** form + `POST /api/cards` with validation
-- [ ] **Ticket 4 – See My Cards:** list with loading, error and empty states; only own cards
-- [ ] **Ticket 5 – Edit a Card / Mark as Known:** `PUT /api/cards/:id`
-- [ ] **Ticket 6 – Delete a Card:** `DELETE /api/cards/:id`
-- [ ] **Ticket 7 – Tests:** backend (401, 400, other user's card → 404) and frontend (form shows 400 error)
+- [x] **Ticket 1 – Setup:** repo, both projects, health route, 404 + central error handler, smoke tests, Vite proxy, README
+- [x] **Ticket 2 – Login and Logout:** GitHub login with Better Auth, `GET /api/me`, `requireAuth` middleware
+- [x] **Ticket 3 – Add a Card:** form + `POST /api/cards` with validation
+- [x] **Ticket 4 – See My Cards:** list with loading, error and empty states; only own cards
+- [x] **Ticket 5 – Edit a Card / Mark as Known:** `PUT /api/cards/:id`
+- [x] **Ticket 6 – Delete a Card:** `DELETE /api/cards/:id`
+- [x] **Ticket 7 – Tests:** backend (401, 400, other user's card → 404) and frontend (form shows 400 error)
 
 ### Bonus
 
-- [ ] Practice mode (one card at a time, reveal answer, mark known / not known)
-- [ ] Filter cards by topic or known status (`GET /api/cards?known=false&topic=web`)
-- [ ] Handle an expired session (redirect to login with a message)
-- [ ] End-to-end test with Playwright
+- [x] **Ticket 8 –** Practice mode (one card at a time, reveal answer, mark known / not known)
+- [x] **Ticket 9 –** Filter cards by topic or known status (`GET /api/cards?known=false&topic=web`)
+- [x] **Ticket 10 –** Handle an expired session (redirect to login with a message)
+- [x] **Ticket 11 –** End-to-end test with Playwright
+- [x] **Ticket 12 –** Styling, three pages (Cards, Practice, Settings) with a bottom tab bar, dark mode toggle
+- [x] **Ticket 13 –** Playing-card style: card grid, flip animation in Practice, symbols on buttons
+- [x] **Ticket 14 –** Icon-only Edit and Delete buttons
