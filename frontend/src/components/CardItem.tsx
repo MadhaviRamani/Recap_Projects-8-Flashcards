@@ -57,8 +57,8 @@ export function CardItem({ card }: { card: Card }) {
 
   if (isEditing) {
     return (
-      <li>
-        <form onSubmit={handleSave} aria-label="Edit card">
+      <li className="card">
+        <form className="card-form" onSubmit={handleSave} aria-label="Edit card">
           <label>
             Question
             <textarea value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={200} />
@@ -76,32 +76,36 @@ export function CardItem({ card }: { card: Card }) {
 
           {error && <p role="alert">{error}</p>}
 
-          <button type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Save"}
-          </button>
-          <button type="button" onClick={() => setIsEditing(false)}>
-            Cancel
-          </button>
+          <div className="form-actions">
+            <button type="submit" disabled={saving}>
+              {saving ? "Saving..." : "Save"}
+            </button>
+            <button type="button" onClick={() => setIsEditing(false)}>
+              Cancel
+            </button>
+          </div>
         </form>
       </li>
     );
   }
 
   return (
-    <li>
+    <li className="card">
       <strong>{card.question}</strong>
       <p>{card.answer}</p>
-      {card.topic && <small>{card.topic}</small>}
-      <label>
-        <input type="checkbox" checked={card.known} onChange={toggleKnown} />
-        Known
-      </label>
-      <button type="button" onClick={startEditing}>
-        Edit
-      </button>
-      <button type="button" onClick={handleDelete}>
-        Delete
-      </button>
+      {card.topic && <small className="topic">{card.topic}</small>}
+      <div className="card-actions">
+        <label>
+          <input type="checkbox" checked={card.known} onChange={toggleKnown} />
+          Known
+        </label>
+        <button type="button" onClick={startEditing}>
+          Edit
+        </button>
+        <button type="button" onClick={handleDelete}>
+          Delete
+        </button>
+      </div>
     </li>
   );
 }

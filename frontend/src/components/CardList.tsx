@@ -30,7 +30,7 @@ export function CardList() {
       <h2>My cards</h2>
 
       {/* 3. The filter bar */}
-      <div role="search">
+      <div role="search" className="filter-bar">
         <label>
           Status
           <select
@@ -65,7 +65,7 @@ export function CardList() {
         // 4. A different message when the filter finds nothing
         <p>{isFiltered ? "No cards match this filter." : "No cards yet. Add your first one above."}</p>
       ) : (
-        <ul>
+        <ul className="card-list">
           {cards.map((card) => (
             <CardItem key={card.id} card={card} />
           ))}

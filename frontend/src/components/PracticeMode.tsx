@@ -43,36 +43,38 @@ export function PracticeMode() {
     content = <p>No cards to practise yet. Add some first.</p>;
   } else if (index >= cards.length) {
     content = (
-      <>
+      <div className="practice-card">
         <p>Done! You went through all {cards.length} cards.</p>
-        <button type="button" onClick={restart}>
+        <button type="button" className="primary" onClick={restart}>
           Start again
         </button>
-      </>
+      </div>
     );
   } else {
     const card = cards[index];
     content = (
-      <article>
-        <p>
+      <article className="practice-card">
+        <p className="practice-progress">
           Card {index + 1} of {cards.length}
         </p>
-        {card.topic && <small>{card.topic}</small>}
+        {card.topic && <small className="topic">{card.topic}</small>}
         <h3>{card.question}</h3>
 
         {showAnswer ? (
           <>
-            <p>{card.answer}</p>
+            <p className="practice-answer">{card.answer}</p>
             {saveError && <p role="alert">{saveError}</p>}
-            <button type="button" onClick={() => handleMark(card, true)} disabled={saving}>
-              Known
-            </button>
-            <button type="button" onClick={() => handleMark(card, false)} disabled={saving}>
-              Not known
-            </button>
+            <div className="practice-actions">
+              <button type="button" onClick={() => handleMark(card, true)} disabled={saving}>
+                Known
+              </button>
+              <button type="button" onClick={() => handleMark(card, false)} disabled={saving}>
+                Not known
+              </button>
+            </div>
           </>
         ) : (
-          <button type="button" onClick={() => setShowAnswer(true)}>
+          <button type="button" className="primary" onClick={() => setShowAnswer(true)}>
             Show answer
           </button>
         )}
