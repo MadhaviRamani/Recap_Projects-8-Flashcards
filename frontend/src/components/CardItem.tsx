@@ -103,12 +103,13 @@ export function CardItem({ card }: { card: Card }) {
         {card.topic && <small className="topic">{card.topic}</small>}
       </div>
       <div className="card-actions">
-        {/* aria-hidden: screen readers skip the symbol, the button name stays "Edit" */}
-        <button type="button" onClick={startEditing}>
-          <span aria-hidden="true">✎</span> Edit
+        {/* Icon-only buttons: aria-label gives screen readers (and tests) the name,
+            title shows it as a tooltip on hover. The icon itself is aria-hidden. */}
+        <button type="button" className="icon-button" onClick={startEditing} aria-label="Edit" title="Edit">
+          <span aria-hidden="true">✎</span>
         </button>
-        <button type="button" onClick={handleDelete}>
-          <span aria-hidden="true">🗑</span> Delete
+        <button type="button" className="icon-button" onClick={handleDelete} aria-label="Delete" title="Delete">
+          <span aria-hidden="true">🗑</span>
         </button>
       </div>
     </li>
