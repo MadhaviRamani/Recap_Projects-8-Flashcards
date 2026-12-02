@@ -17,7 +17,7 @@ export default function LoginBar() {
     const expired = new URLSearchParams(window.location.search).get("expired") === "1";
 
     return (
-      <div>
+      <div className="login-bar">
         {expired && <p role="status">Your session has expired. Please log in again.</p>}
         <button
           type="button"
@@ -30,7 +30,7 @@ export default function LoginBar() {
   }
 
   return (
-    <div>
+    <div className="login-bar">
       {session.user.image && <img src={session.user.image} alt="" width={32} height={32} />}
       <span>{session.user.name}</span>
       <button type="button" onClick={() => authClient.signOut()}>

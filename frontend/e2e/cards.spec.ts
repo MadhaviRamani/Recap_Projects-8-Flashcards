@@ -37,8 +37,8 @@ test("a logged-in user sees their cards and can add a new one", async ({ page })
 
   await page.goto("/");
 
-  // Logged in, and the existing card is shown.
-  await expect(page.getByText("Test User")).toBeVisible();
+  // Logged in: the page tabs are shown, and the existing card is listed.
+  await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
   await expect(page.getByText("What is CORS?")).toBeVisible();
 
   // Fill in the "Add a card" form and send it.
@@ -50,6 +50,16 @@ test("a logged-in user sees their cards and can add a new one", async ({ page })
 
   // The new card appears in the list.
   await expect(page.getByText("What is Playwright?")).toBeVisible();
+});
+
+test("the Settings page shows the logged-in user and a logout button", async ({ page }) => {
+  await fakeBackend(page, []);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings" }).click();
+
+  await expect(page.getByText("Test User")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
 });
 
 test("an expired session leads to the login with a message", async ({ page }) => {

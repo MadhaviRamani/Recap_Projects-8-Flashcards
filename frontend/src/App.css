@@ -1,184 +1,286 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+/* Buttons: every button gets a quiet outlined look ("secondary")... */
+button {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-h);
+  cursor: pointer;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent-border);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* ...and the main action is filled ("primary"): a form's submit button,
+   or any other button marked with className="primary" */
+button[type="submit"],
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  /* dark text on the lighter purple of dark mode, so it stays readable */
+  color: light-dark(#fff, #16171d);
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+/* Error messages (all components already use role="alert") */
+[role="alert"] {
+  color: light-dark(#d92d20, #f97066);
 }
 
-#center {
+/* Add / edit card form: labels stacked above full-width fields */
+.card-form {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  gap: 12px;
+  margin-bottom: 32px;
 }
-
-#next-steps {
+.card-form label {
   display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-h);
 }
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
+.card-form input,
+.card-form textarea {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
 }
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
+.card-form textarea {
+  min-height: 4lh; /* about 4 lines tall */
+  resize: vertical;
+}
+.card-form input:focus-visible,
+.card-form textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+/* Buttons keep their natural width instead of stretching across the form */
+.card-form > button,
+.form-actions {
+  align-self: flex-start;
+}
+.form-actions {
   display: flex;
   gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
 }
 
-#spacer {
-  height: 88px;
+/* Filter bar above the list: Status and Topic in one row (wraps on small screens) */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 8px 0 16px;
+}
+.filter-bar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filter-bar select,
+.filter-bar input {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+/* "Topic: web" (the active topic filter) on its own line */
+.filter-bar p {
+  flex-basis: 100%;
+  font-size: 0.9em;
+}
+
+/* Card list: no bullets, cards stacked with space between them */
+.card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.card strong {
+  color: var(--text-h);
+}
+.card .card-form {
+  margin-bottom: 0; /* the edit form sits inside a card, which has its own padding */
+}
+/* Topic as a small pill-shaped badge */
+.topic {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 0.8em;
+}
+/* Known checkbox on the left, Edit + Delete pushed to the right */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.card-actions label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+  cursor: pointer;
+}
+.card-actions input {
+  accent-color: var(--accent);
+}
+
+/* Practice: one big centred card, like a real flashcard */
+.practice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 280px;
+  padding: 32px 24px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.practice-progress {
+  font-size: 0.85em;
+}
+.practice-card .topic {
+  align-self: center; /* .topic is left-aligned in the card list; centre it here */
+}
+.practice-card h3 {
+  margin: 0;
+  font-size: 1.5em;
+  color: var(--text-h);
+}
+.practice-answer {
+  padding-top: 16px;
+  border-top: 1px dashed var(--border); /* separates question and answer */
+  color: var(--text-h);
+}
+.practice-actions {
+  display: flex;
+  gap: 12px;
+}
+/* "Known" = green outline, "Not known" = red outline (the words stay, colour is only a hint) */
+.practice-actions button:first-child {
+  border-color: light-dark(#12b76a, #32d583);
+  color: light-dark(#067647, #32d583);
+}
+.practice-actions button:last-child {
+  border-color: light-dark(#d92d20, #f97066);
+  color: light-dark(#b42318, #f97066);
+}
+
+/* Login bar: avatar, name and button in one row */
+.login-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.login-bar img {
+  border-radius: 50%;
+}
+/* The "session expired" message gets its own line above the button */
+.login-bar p {
+  flex-basis: 100%;
+}
+
+/* Page tabs: a bar fixed to the bottom of the screen, like a mobile app.
+   The active tab is the one with aria-pressed="true". */
+nav[aria-label="Pages"] {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  padding-bottom: calc(12px + env(safe-area-inset-bottom)); /* iPhone home bar */
   border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
+  background: var(--bg);
+}
+nav[aria-label="Pages"] button {
+  flex: 1;
+  max-width: 160px;
+  color: var(--text);
+}
+nav[aria-label="Pages"] button[aria-pressed="true"] {
+  background: var(--accent-bg);
+  border-color: var(--accent-border);
+  color: var(--accent);
 }
 
-.ticks {
+/* Settings: dark mode toggle switch (a track with a sliding thumb) */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-h);
+  cursor: pointer;
+}
+.theme-toggle .track {
   position: relative;
-  width: 100%;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
-
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: background 0.2s;
+}
+.theme-toggle .thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.theme-toggle[aria-checked="true"] .track {
+  background: var(--accent);
+}
+.theme-toggle[aria-checked="true"] .thumb {
+  transform: translateX(20px);
+}
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle .track,
+  .theme-toggle .thumb {
+    transition: none;
   }
 }

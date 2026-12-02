@@ -27,7 +27,7 @@ export function CardForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} aria-label="Add a card">
+    <form className="card-form" onSubmit={handleSubmit} aria-label="Add a card">
       <h2>Add a card</h2>
 
       <label>

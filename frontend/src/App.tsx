@@ -5,35 +5,41 @@ import LoginBar from "./components/LoginBar";
 import { CardForm } from "./components/CardForm";
 import { CardList } from "./components/CardList";
 import { PracticeMode } from "./components/PracticeMode";
+import { Settings } from "./components/Settings";
 
-type Mode = "manage" | "practice";
+type Page = "cards" | "practice" | "settings";
 
 export function App() {
   const { data: session } = authClient.useSession();
-  const [mode, setMode] = useState<Mode>("manage");
+  const [page, setPage] = useState<Page>("cards");
 
   return (
     <main>
       <h1>Flashcards</h1>
-      <LoginBar />
+      {/* Logged out (or still loading): only the login bar. Logged in: it lives on Settings. */}
+      {!session && <LoginBar />}
       {session && (
         <>
-          <nav aria-label="Mode">
-            <button type="button" onClick={() => setMode("manage")} aria-pressed={mode === "manage"}>
-              Manage cards
-            </button>
-            <button type="button" onClick={() => setMode("practice")} aria-pressed={mode === "practice"}>
-              Practice
-            </button>
-          </nav>
-          {mode === "manage" ? (
+          {page === "cards" && (
             <>
               <CardForm />
               <CardList />
             </>
-          ) : (
-            <PracticeMode />
           )}
+          {page === "practice" && <PracticeMode />}
+          {page === "settings" && <Settings />}
+          {/* After the content, so the Tab key order matches the bar at the bottom of the screen */}
+          <nav aria-label="Pages">
+            <button type="button" onClick={() => setPage("cards")} aria-pressed={page === "cards"}>
+              Cards
+            </button>
+            <button type="button" onClick={() => setPage("practice")} aria-pressed={page === "practice"}>
+              Practice
+            </button>
+            <button type="button" onClick={() => setPage("settings")} aria-pressed={page === "settings"}>
+              Settings
+            </button>
+          </nav>
         </>
       )}
     </main>
