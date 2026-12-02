@@ -71,7 +71,7 @@ cardsRouter.put("/:id", async (req, res) => {
       owner: res.locals.user.id,
     },
     { ...result.data },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
   if (card === null) {
     res.status(404).json({ error: "Card not found" });
