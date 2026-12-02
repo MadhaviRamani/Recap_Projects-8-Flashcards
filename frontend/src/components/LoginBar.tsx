@@ -34,7 +34,7 @@ export default function LoginBar() {
       {session.user.image && <img src={session.user.image} alt="" width={32} height={32} />}
       <span>{session.user.name}</span>
       <button type="button" onClick={() => authClient.signOut()}>
-        Log out
+        <span aria-hidden="true">↪</span> Log out
       </button>
     </div>
   );

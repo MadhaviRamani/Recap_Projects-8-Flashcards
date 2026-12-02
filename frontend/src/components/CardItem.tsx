@@ -57,7 +57,7 @@ export function CardItem({ card }: { card: Card }) {
 
   if (isEditing) {
     return (
-      <li className="card">
+      <li className="card is-editing">
         <form className="card-form" onSubmit={handleSave} aria-label="Edit card">
           <label>
             Question
@@ -78,10 +78,10 @@ export function CardItem({ card }: { card: Card }) {
 
           <div className="form-actions">
             <button type="submit" disabled={saving}>
-              {saving ? "Saving..." : "Save"}
+              <span aria-hidden="true">✓</span> {saving ? "Saving..." : "Save"}
             </button>
             <button type="button" onClick={() => setIsEditing(false)}>
-              Cancel
+              <span aria-hidden="true">✕</span> Cancel
             </button>
           </div>
         </form>
@@ -90,20 +90,25 @@ export function CardItem({ card }: { card: Card }) {
   }
 
   return (
+    // A playing card: Known in the top-left corner, the content in the middle,
+    // Edit + Delete in the bottom-right corner.
     <li className="card">
-      <strong>{card.question}</strong>
-      <p>{card.answer}</p>
-      {card.topic && <small className="topic">{card.topic}</small>}
+      <label className="card-known">
+        <input type="checkbox" checked={card.known} onChange={toggleKnown} />
+        Known
+      </label>
+      <div className="card-body">
+        <strong>{card.question}</strong>
+        <p>{card.answer}</p>
+        {card.topic && <small className="topic">{card.topic}</small>}
+      </div>
       <div className="card-actions">
-        <label>
-          <input type="checkbox" checked={card.known} onChange={toggleKnown} />
-          Known
-        </label>
+        {/* aria-hidden: screen readers skip the symbol, the button name stays "Edit" */}
         <button type="button" onClick={startEditing}>
-          Edit
+          <span aria-hidden="true">✎</span> Edit
         </button>
         <button type="button" onClick={handleDelete}>
-          Delete
+          <span aria-hidden="true">🗑</span> Delete
         </button>
       </div>
     </li>

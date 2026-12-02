@@ -48,7 +48,7 @@ export function CardForm() {
       {error && <p role="alert">{error}</p>}
 
       <button type="submit" disabled={saving}>
-        {saving ? "Saving..." : "Add card"}
+        <span aria-hidden="true">＋</span> {saving ? "Saving..." : "Add card"}
       </button>
     </form>
   );
