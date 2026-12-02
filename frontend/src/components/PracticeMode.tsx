@@ -46,14 +46,16 @@ export function PracticeMode() {
       <div className="practice-card">
         <p>Done! You went through all {cards.length} cards.</p>
         <button type="button" className="primary" onClick={restart}>
-          Start again
+          <span aria-hidden="true">↺</span> Start again
         </button>
       </div>
     );
   } else {
     const card = cards[index];
     content = (
-      <article className="practice-card">
+      // The key changes when the answer is shown (or the next card comes). React then
+      // draws a new <article>, which replays the CSS flip animation.
+      <article key={`${card.id}-${showAnswer}`} className="practice-card">
         <p className="practice-progress">
           Card {index + 1} of {cards.length}
         </p>
@@ -66,16 +68,16 @@ export function PracticeMode() {
             {saveError && <p role="alert">{saveError}</p>}
             <div className="practice-actions">
               <button type="button" onClick={() => handleMark(card, true)} disabled={saving}>
-                Known
+                <span aria-hidden="true">✓</span> Known
               </button>
               <button type="button" onClick={() => handleMark(card, false)} disabled={saving}>
-                Not known
+                <span aria-hidden="true">✗</span> Not known
               </button>
             </div>
           </>
         ) : (
           <button type="button" className="primary" onClick={() => setShowAnswer(true)}>
-            Show answer
+            <span aria-hidden="true">↻</span> Show answer
           </button>
         )}
       </article>

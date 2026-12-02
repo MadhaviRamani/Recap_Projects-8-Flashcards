@@ -100,29 +100,102 @@ button.primary {
   font-size: 0.9em;
 }
 
-/* Card list: no bullets, cards stacked with space between them */
-.card-list {
+/* Playing-card face, shared by the list cards and the practice card:
+   portrait 5:7 like a real card, cream face, shadow, and a thin inner frame. */
+.card,
+.practice-card {
+  position: relative; /* for the inner frame below */
+  box-sizing: border-box; /* width/max-width include the padding */
   display: flex;
   flex-direction: column;
+  aspect-ratio: 5 / 7; /* grows taller if the text needs more room */
+  border: 1px solid var(--border);
+  background: var(--card-face);
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere; /* long words wrap instead of sticking out */
+}
+.card::before,
+.practice-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--accent-border);
+  border-radius: 8px;
+  pointer-events: none; /* only decoration: clicks go through to the card */
+}
+
+/* Card list: a grid of cards, 2 per row on a phone, 3 on wider screens */
+.card-list {
+  display: grid;
+  /* minmax(0, 1fr): columns may shrink. Plain 1fr would let aspect-ratio turn a
+     tall card into a wide one and push the grid off the screen. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .card {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
-  padding: 16px;
-  border: 1px solid var(--border);
+  padding: 14px;
   border-radius: 12px;
+  transition: transform 0.2s;
 }
-.card strong {
-  color: var(--text-h);
+/* Lift and tilt a little on hover, like picking up a card */
+.card:not(.is-editing):hover {
+  transform: translateY(-4px) rotate(-1deg);
+}
+/* While editing, the form takes the whole row and is not card-shaped */
+.card.is-editing {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
 }
 .card .card-form {
   margin-bottom: 0; /* the edit form sits inside a card, which has its own padding */
 }
+/* Top-left corner: the Known checkbox */
+.card-known {
+  display: flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.card-known input {
+  accent-color: var(--accent);
+}
+/* Middle: question, answer and topic, centred */
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+}
+.card-body strong {
+  color: var(--text-h);
+}
+.card-body p {
+  font-size: 0.9em;
+}
+/* Bottom-right corner: Edit + Delete, a bit smaller than normal buttons */
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.card-actions button {
+  padding: 4px 8px;
+  font-size: 0.8em;
+}
+
 /* Topic as a small pill-shaped badge */
 .topic {
   align-self: flex-start;
@@ -132,38 +205,31 @@ button.primary {
   color: var(--accent);
   font-size: 0.8em;
 }
-/* Known checkbox on the left, Edit + Delete pushed to the right */
-.card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-.card-actions label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-right: auto;
-  cursor: pointer;
-}
-.card-actions input {
-  accent-color: var(--accent);
+.card-body .topic {
+  align-self: center;
 }
 
-/* Practice: one big centred card, like a real flashcard */
+/* Practice: one big playing card, centred. It flips in each time it is drawn
+   (PracticeMode changes its key when the answer is shown). */
 .practice-card {
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 16px;
-  min-height: 280px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
   padding: 32px 24px;
-  border: 1px solid var(--border);
   border-radius: 16px;
-  box-shadow: var(--shadow);
   text-align: center;
+  animation: card-flip 0.4s ease-out;
+}
+@keyframes card-flip {
+  from {
+    transform: perspective(800px) rotateY(90deg); /* edge-on: invisible */
+  }
+  to {
+    transform: perspective(800px) rotateY(0); /* facing you */
+  }
 }
 .practice-progress {
   font-size: 0.85em;
@@ -278,9 +344,14 @@ nav[aria-label="Pages"] button[aria-pressed="true"] {
   outline-offset: 4px;
   border-radius: 4px;
 }
+/* No sliding, tilting or flipping for people who asked their system for less motion */
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle .track,
-  .theme-toggle .thumb {
+  .theme-toggle .thumb,
+  .card {
     transition: none;
+  }
+  .practice-card {
+    animation: none;
   }
 }
