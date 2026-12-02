@@ -15,7 +15,12 @@ export function App() {
 
   return (
     <main>
-      <h1>Flashcards</h1>
+      <h1 className="logo">
+        <span className="logo-card" aria-hidden="true">
+          ♠
+        </span>
+        Flashcards
+      </h1>
       {/* Logged out (or still loading): only the login bar. Logged in: it lives on Settings. */}
       {!session && <LoginBar />}
       {session && (

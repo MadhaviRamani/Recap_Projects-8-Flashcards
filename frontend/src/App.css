@@ -452,3 +452,26 @@ nav[aria-label="Pages"] button[aria-pressed="true"] {
     animation: none;
   }
 }
+
+/* App logo: a small tilted playing card with a spade before the name */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.logo-card {
+  display: grid;
+  place-items: center;
+  width: 1.1em;
+  height: 1.5em; /* playing-card shape */
+  font-size: 0.6em; /* about half the title size */
+  background: var(--card-face);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  color: var(--accent);
+  transform: rotate(-8deg);
+}
